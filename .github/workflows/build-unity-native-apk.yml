@@ -14,7 +14,6 @@ jobs:
 
       - name: Sync compressed GLB models & icons into Unity project
         run: |
-          chmod +x unity-project/sync-models.sh
           bash unity-project/sync-models.sh
 
       - name: Cache Unity Library
@@ -35,10 +34,10 @@ jobs:
           projectPath: unity-project
           targetPlatform: Android
           unityVersion: 2022.3.42f1
-          androidAppBundle: false
-          androidTargetArchitectures: ARM64
+          androidExportType: androidPackage
           buildName: MultiverseGP-Native
           buildsPath: build/android
+          allowDirtyBuild: true
 
       - name: Upload Native Unity APK
         uses: actions/upload-artifact@v5

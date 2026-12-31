@@ -8,3 +8,5 @@ coverage/
 *.log
 .env*
 !.env.example
+unity-project/Assets/Models/
+unity-project/Assets/Icons/
