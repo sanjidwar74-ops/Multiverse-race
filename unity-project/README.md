@@ -26,9 +26,9 @@ This folder is a **ready-to-import Unity URP mobile project kit** for **Multiver
 3. **Open `unity-project/` in Unity Hub** → Unity will automatically download URP, Input System, TMP, and `glTFast`.
 4. **Run auto-configuration**: In the top menu click **`Tools → Multiverse GP → Configure Android URP Build`**.
    - Optionally assign `Assets/Icons/app_icon.png` in **Player Settings → Icon**.
-5. **Create two scenes**:
-   - `Assets/Scenes/BootLoading.unity` (Build Index `0`): attach `LoadingScreenController` to a Canvas with your ring `Image`, progress bar `Image`, TMP labels, and your app icon. Set `TargetSceneName = "MainGame"`.
-   - `Assets/Scenes/MainGame.unity` (Build Index `1`): place your `aventador_svj.glb`, `cyberpunk_city.glb`, `destroyed_buildings.glb`, and `trees.glb` prefabs, attach `MultiverseVehicleController` to the hero car, assign `GerstnerWaterURP.shader` to a subdivided water plane (200×200 quads) with `GerstnerWaterController`, and attach `FighterProceduralAnimator` to your fighter rigs.
+5. **Boot and main scenes**:
+   - `Assets/Scenes/BootLoading.unity` (Build Index `0`) and `Assets/Scenes/MainGame.unity` (Build Index `1`) are generated automatically by `MultiverseSceneBuilder` if they do not exist.
+   - The bootstrap adds `LoadingScreenController` to the boot scene and registers both scenes in **Build Settings**.
 6. **Build APK / AAB**: Go to **File → Build Settings → Android → Switch Platform → Build**!
 
 ## Tip for `EXT_texture_webp` + Draco in Unity
