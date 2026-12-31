@@ -1,0 +1,48 @@
+name: Build Native Unity Android APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-unity-apk:
+    name: Build True Native Unity ARM64 IL2CPP APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Sync compressed GLB models & icons into Unity project
+        run: |
+          chmod +x unity-project/sync-models.sh
+          bash unity-project/sync-models.sh
+
+      - name: Cache Unity Library
+        uses: actions/cache@v4
+        with:
+          path: unity-project/Library
+          key: Library-unity-android-${{ hashFiles('unity-project/Packages/**', 'unity-project/Assets/**') }}
+          restore-keys: |
+            Library-unity-android-
+
+      - name: Build Native Android APK with Unity (GameCI)
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: unity-project
+          targetPlatform: Android
+          unityVersion: 2022.3.42f1
+          androidAppBundle: false
+          androidTargetArchitectures: ARM64
+          buildName: MultiverseGP-Native
+          buildsPath: build/android
+
+      - name: Upload Native Unity APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MultiverseGP-Native-Unity-APK
+          path: build/android/*.apk
+          retention-days: 30

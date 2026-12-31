@@ -1,0 +1,8 @@
+{
+  "name": "Remix Remix Multiverse GP: 72 Hours to Earth-2",
+  "description": "A story-driven 3D racing and combat game across eight distinct biomes from Earth-1 to Earth-2, starring Peter Parker against the Avengers, Red Ranger Troy, and G.One.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+	"appId": "com.multiversegp.earth2",
+	"appName": "Multiverse GP",
+	"webDir": "dist",
+	"backgroundColor": "#07090f",
+	"android": {
+		"allowMixedContent": false,
+		"backgroundColor": "#07090f",
+		"captureInput": true,
+		"webContentsDebuggingEnabled": false
+	},
+	"server": {
+		"androidScheme": "https",
+		"cleartext": false
+	}
+}
