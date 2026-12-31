@@ -55,5 +55,5 @@ jobs:
         uses: actions/upload-artifact@v5
         with:
           name: MultiverseGP-Native-Unity-APK
-          path: build/android/*.apk
+          path: unity-project/build/android/*.apk
           retention-days: 30
