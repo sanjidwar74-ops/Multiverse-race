@@ -1,47 +1,50 @@
-name: Build Native Unity Android APK
+name: Build Multiverse GP Android APK
 
 on:
   workflow_dispatch:
 
 jobs:
-  build-unity-apk:
-    name: Build True Native Unity ARM64 IL2CPP APK
+  build-apk:
+    name: Build Multiverse GP Android APK
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
 
-      - name: Sync compressed GLB models & icons into Unity project
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Install dependencies
+        run: npm install --legacy-peer-deps
+
+      - name: Build game and sync Capacitor Android
         run: |
-          bash unity-project/sync-models.sh
+          npm run build
+          npx cap sync android
+          test -s android/app/src/main/assets/public/index.html
 
-      - name: Cache Unity Library
-        uses: actions/cache@v5
-        with:
-          path: unity-project/Library
-          key: Library-unity-android-${{ hashFiles('unity-project/Packages/**', 'unity-project/Assets/**') }}
-          restore-keys: |
-            Library-unity-android-
+      - name: Build Android APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../MultiverseGP-Android.apk
 
-      - name: Build Native Android APK with Unity (GameCI)
-        uses: game-ci/unity-builder@v4
-        env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
-          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
-          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
-        with:
-          projectPath: unity-project
-          targetPlatform: Android
-          unityVersion: 2022.3.42f1
-          androidExportType: androidPackage
-          buildName: MultiverseGP-Native
-          buildsPath: build/android
-          allowDirtyBuild: true
-
-      - name: Upload Native Unity APK
+      - name: Upload Android APK
         uses: actions/upload-artifact@v5
         with:
-          name: MultiverseGP-Native-Unity-APK
-          path: build/android/*.apk
+          name: MultiverseGP-Android-APK
+          path: MultiverseGP-Android.apk
           retention-days: 30

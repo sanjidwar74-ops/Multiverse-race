@@ -12,10 +12,12 @@ This project includes both:
    - Branded launcher icons & dark splash screens for all Android densities
 
 ## Option 1: Build `.apk` Automatically on GitHub (No PC Setup)
-1. Push or export this project to GitHub.
-2. Open the **Actions** tab and run **Build MagicOS Android APK**.
-3. Download **`MultiverseGP-MagicOS-APK`** (`MultiverseGP-MagicOS-debug.apk`).
+1. Push this project to GitHub.
+2. Open the **Actions** tab and run **Build Multiverse GP Android APK**.
+3. Download **`MultiverseGP-Android-APK`** (`MultiverseGP-Android.apk`).
 4. Transfer the `.apk` to your Honor phone/tablet and install it (enable *Install unknown apps* if prompted by MagicOS).
+
+This packages the playable React/Three.js game with Capacitor. The Unity folder is a separate prototype kit and does not contain a complete playable Unity scene.
 
 ## Option 2: Build `.apk` Locally (Android Studio / Gradle)
 ```bash
