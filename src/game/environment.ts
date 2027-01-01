@@ -997,6 +997,48 @@ export function buildBiomeEnvironment(
     return { normalized, size };
   };
 
+  const instanceStaticModelMeshes = (parent: THREE.Group, roots: THREE.Group[]) => {
+    roots.forEach((root) => parent.add(root));
+    parent.updateMatrixWorld(true);
+    const inverseParent = parent.matrixWorld.clone().invert();
+    const batches = new Map<
+      string,
+      { geometry: THREE.BufferGeometry; material: THREE.Material; meshes: THREE.Mesh[]; matrices: THREE.Matrix4[] }
+    >();
+
+    for (const root of roots) {
+      root.traverse((obj) => {
+        if (!(obj as THREE.Mesh).isMesh) return;
+        const mesh = obj as THREE.Mesh;
+        if (Array.isArray(mesh.material)) return;
+        const key = `${mesh.geometry.uuid}|${mesh.material.uuid}`;
+        const batch = batches.get(key) ?? {
+          geometry: mesh.geometry,
+          material: mesh.material,
+          meshes: [],
+          matrices: [],
+        };
+        batch.meshes.push(mesh);
+        batch.matrices.push(inverseParent.clone().multiply(mesh.matrixWorld));
+        batches.set(key, batch);
+      });
+    }
+
+    for (const batch of batches.values()) {
+      batch.geometry.computeBoundingSphere();
+      const mesh = new THREE.InstancedMesh(batch.geometry, batch.material, batch.matrices.length);
+      mesh.castShadow = false;
+      mesh.receiveShadow = true;
+      batch.matrices.forEach((matrix, index) => mesh.setMatrixAt(index, matrix));
+      mesh.instanceMatrix.needsUpdate = true;
+      mesh.computeBoundingSphere();
+      parent.add(mesh);
+      batch.meshes.forEach((source) => {
+        source.visible = false;
+      });
+    }
+  };
+
   // Dispose helper for cloned/loaded biome meshes, geometries, materials, and textures
   const disposeObjectTree = (root: THREE.Object3D) => {
     const geometries = new Set<THREE.BufferGeometry>();
@@ -1065,6 +1107,7 @@ export function buildBiomeEnvironment(
       let usedBase = false;
       for (let i = 0; i < stations.length; i++) {
         const f = stations[i];
+        const stationRoots: THREE.Group[] = [];
         for (const side of [-1, 1] as const) {
           const lat = computeSafeLatOffset(f, halfLenFrac, side, halfPerp, 3.5);
           const { pos, tan } = placeOnBiome(f, lat, -0.4);
@@ -1076,8 +1119,9 @@ export function buildBiomeEnvironment(
           if (side === 1) instance.rotateY(Math.PI);
           if (i % 2 === 1) instance.rotateY(Math.PI);
           instance.scale.y = 1.0 + ((i + (side === 1 ? 1 : 0)) % 3) * 0.14;
-          cityGroup.add(instance);
+          stationRoots.push(instance);
         }
+        instanceStaticModelMeshes(cityGroup, stationRoots);
       }
 
       // Elevated neon skybridges crossing right OVER the highway linking left & right city blocks
@@ -1159,6 +1203,7 @@ export function buildBiomeEnvironment(
       let usedBase = false;
       for (let i = 0; i < stations.length; i++) {
         const f = stations[i];
+        const stationRoots: THREE.Group[] = [];
         for (const side of [-1, 1] as const) {
           const lat = computeSafeLatOffset(f, halfLenFrac, side, halfPerp, 2.8);
           const { pos, tan } = placeOnBiome(f, lat, -0.35);
@@ -1168,8 +1213,9 @@ export function buildBiomeEnvironment(
           instance.lookAt(pos.x + tan.x, pos.y + tan.y, pos.z + tan.z);
           if (side === 1) instance.rotateY(Math.PI);
           instance.scale.y = 1.4 + ((i + (side === 1 ? 2 : 0)) % 3) * 0.22;
-          ancientGroup.add(instance);
+          stationRoots.push(instance);
         }
+        instanceStaticModelMeshes(ancientGroup, stationRoots);
       }
 
       // Massive weathered ruined stone sky-arches crossing RIGHT OVER the highway between opposing ruins
@@ -1203,13 +1249,15 @@ export function buildBiomeEnvironment(
       });
 
       // Surround the floating Helios Arena on BOTH flanks inside the ruined ancient city
+      const arenaFlanks: THREE.Group[] = [];
       for (const side of [-1, 1] as const) {
         const flank = normalized.clone(true);
         flank.position.set(arenaCenter.x + side * (halfPerp + 36), arenaCenter.y - 6.5, arenaCenter.z);
         if (side === 1) flank.rotation.y = Math.PI;
         flank.scale.set(0.95, 1.35, 0.95);
-        ancientGroup.add(flank);
+        arenaFlanks.push(flank);
       }
+      instanceStaticModelMeshes(ancientGroup, arenaFlanks);
 
       group.add(ancientGroup);
       ancientProceduralZiggurats.visible = false;

@@ -3763,7 +3763,7 @@ export class MultiverseRaceEngine {
   private afterDraw(cb: () => void) {
     const gl = this.renderer.getContext() as WebGL2RenderingContext;
     if (!gl || !gl.fenceSync) {
-      this.frameId = window.setTimeout(cb, 80);
+      this.frameId = requestAnimationFrame(cb);
       return;
     }
     const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
@@ -3777,7 +3777,7 @@ export class MultiverseRaceEngine {
       if (state === gl.UNSIGNALED) this.frameId = window.setTimeout(poll, 5);
       else {
         if (sync) gl.deleteSync(sync);
-        this.frameId = window.setTimeout(cb, 80);
+        this.frameId = requestAnimationFrame(cb);
       }
     };
     this.frameId = window.setTimeout(poll, 5);
