@@ -23,6 +23,7 @@ public class MainActivity extends BridgeActivity {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         window.setStatusBarColor(Color.parseColor("#07090f"));
         window.setNavigationBarColor(Color.parseColor("#07090f"));
+        requestPreferredFrameRate(window);
 
         // Seamless rendering around Honor MagicOS punch-hole / Magic Capsule cutouts
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
@@ -42,6 +43,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onResume() {
         super.onResume();
+        requestPreferredFrameRate(getWindow());
         applyImmersiveMode();
     }
 
@@ -64,6 +66,12 @@ public class MainActivity extends BridgeActivity {
             );
             controller.hide(WindowInsetsCompat.Type.systemBars());
         }
+    }
+
+    private void requestPreferredFrameRate(Window window) {
+        WindowManager.LayoutParams layoutParams = window.getAttributes();
+        layoutParams.preferredRefreshRate = 60.0f;
+        window.setAttributes(layoutParams);
     }
 
     private void configureWebView() {

@@ -73,6 +73,18 @@ export class RaceAudioEngine {
     }
   }
 
+  suspend() {
+    if (this.ctx?.state === 'running') {
+      void this.ctx.suspend().catch(() => {});
+    }
+  }
+
+  resume() {
+    if (this.unlocked && this.ctx && this.ctx.state !== 'running') {
+      void this.ctx.resume().catch(() => {});
+    }
+  }
+
   setMuted(m: boolean) {
     this.muted = m;
     if (this.masterGain && this.ctx) {

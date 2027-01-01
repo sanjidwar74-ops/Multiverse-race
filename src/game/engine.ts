@@ -516,14 +516,32 @@ export class MultiverseRaceEngine {
     this.touchState.dive = false;
     this.touchSteerAnalog = 0;
   };
-  private readonly handleVisibilityChange = () => {
-    if (document.hidden) {
-      this.handleClearInputs();
-    } else {
-      this.lastTimestamp = performance.now();
+  private loopPaused = false;
+  private readonly pauseLoop = () => {
+    this.handleClearInputs();
+    if (this.loopPaused) return;
+    this.audio.suspend();
+    this.loopPaused = true;
+    cancelAnimationFrame(this.frameId);
+    clearTimeout(this.frameId);
+    this.frameId = 0;
+  };
+  private readonly resumeLoop = () => {
+    if (document.hidden) return;
+    this.lastTimestamp = performance.now();
+    this.audio.resume();
+    if (this.loopPaused) {
+      this.loopPaused = false;
+      this.tick();
     }
   };
-
+  private readonly handleVisibilityChange = () => {
+    if (document.hidden) {
+      this.pauseLoop();
+    } else {
+      this.resumeLoop();
+    }
+  };
   private readonly bulletGeo = new THREE.SphereGeometry(0.28, 10, 10);
   private readonly missileGeo = new THREE.ConeGeometry(0.24, 1.4, 10);
   private readonly blastGeo = new THREE.SphereGeometry(1, 14, 12);
@@ -1675,7 +1693,8 @@ export class MultiverseRaceEngine {
 
   private bindEvents() {
     window.addEventListener('resize', this.handleResize);
-    window.addEventListener('blur', this.handleClearInputs);
+    window.addEventListener('blur', this.pauseLoop);
+    window.addEventListener('focus', this.resumeLoop);
     document.addEventListener('visibilitychange', this.handleVisibilityChange);
   }
 
@@ -3765,9 +3784,9 @@ export class MultiverseRaceEngine {
   }
 
   private tick = () => {
-    if (this.disposed) return;
+    if (this.disposed || this.loopPaused) return;
     if (document.hidden) {
-      this.frameId = requestAnimationFrame(this.tick);
+      this.pauseLoop();
       return;
     }
     const now = performance.now();
@@ -3833,7 +3852,8 @@ export class MultiverseRaceEngine {
     cancelAnimationFrame(this.frameId);
     clearTimeout(this.frameId);
     window.removeEventListener('resize', this.handleResize);
-    window.removeEventListener('blur', this.handleClearInputs);
+    window.removeEventListener('blur', this.pauseLoop);
+    window.removeEventListener('focus', this.resumeLoop);
     document.removeEventListener('visibilitychange', this.handleVisibilityChange);
     this.audio.dispose();
     this.env.dispose();
